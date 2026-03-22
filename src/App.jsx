@@ -1,5 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import DashboardLayout from './layouts/DashboardLayout'
+import { AuthProvider } from './context/AuthContext'
+import ProtectedRoute from './components/ProtectedRoute'
+import Login from './pages/Login'
 
 // Pages
 import Dashboard from './pages/Dashboard'
@@ -11,20 +14,31 @@ import PublishedPage from './pages/PublishedPage'
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="templates" element={<TemplateMarketplace />} />
-          <Route path="ai-tools" element={<AIPromptGen />} />
-          <Route path="pixel-manager" element={<PixelManager />} />
-          <Route path="builder" element={<LandingBuilder />} />
-        </Route>
-        {/* Public Routes */}
-        <Route path="/p/:id" element={<PublishedPage />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Authentication Route */}
+          <Route path="/login" element={<Login />} />
+          
+          {/* Protected Dashboard Routes */}
+          <Route path="/" element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="templates" element={<TemplateMarketplace />} />
+            <Route path="ai-tools" element={<AIPromptGen />} />
+            <Route path="pixel-manager" element={<PixelManager />} />
+            <Route path="builder" element={<LandingBuilder />} />
+          </Route>
+          
+          {/* Public View Routes */}
+          <Route path="/p/:id" element={<PublishedPage />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 
