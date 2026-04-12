@@ -1,0 +1,449 @@
+/* ============================================ */
+/* LandingBuilder - Full-Height Responsive CSS  */
+/* ============================================ */
+
+
+/* === Main builder shell — fills ALL remaining space === */
+.builder-fullscreen-wrap {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* === Builder Header (always visible, compact) === */
+.builder-header {
+    height: 48px;
+    min-height: 48px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.75rem;
+    flex-shrink: 0;
+}
+
+/* Panel toggle buttons */
+.btn-panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--bg-color-soft);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-panel-toggle:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+    border-color: var(--primary-color);
+}
+
+.btn-panel-toggle.active {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+/* === Content wrapper (3-column layout) === */
+.builder-content-wrap {
+    display: flex;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+    flex-direction: row;
+}
+
+/* === Left Panel - Element Toolbar + Layer List === */
+.builder-left-panel {
+    width: 200px;
+    min-width: 200px;
+    background: var(--bg-color-soft);
+    border-right: 1px solid var(--border-color);
+    padding: 0.75rem;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transition: width 0.25s ease, min-width 0.25s ease, padding 0.25s ease, opacity 0.25s ease;
+}
+
+.builder-left-panel.collapsed {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    border-right: none;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Compact element add buttons - 2-column grid */
+.builder-element-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.builder-add-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.builder-add-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15);
+}
+
+.builder-add-btn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* Layer list */
+.builder-layer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.builder-layer-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    font-size: 0.75rem;
+}
+
+.builder-layer-item:hover {
+    background: var(--bg-card);
+    border-color: var(--border-color);
+}
+
+.builder-layer-item.active {
+    background: rgba(99, 102, 241, 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.builder-layer-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.builder-layer-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.builder-layer-item:hover .builder-layer-actions,
+.builder-layer-item.active .builder-layer-actions {
+    opacity: 1;
+}
+
+.builder-layer-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--bg-color-soft);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+}
+
+.builder-layer-actions button:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+}
+
+.builder-layer-actions button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.builder-layer-actions button.builder-layer-delete:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+/* === Center Panel - Canvas Area === */
+.builder-center-panel {
+    flex: 1;
+    background: #dfe3e8;
+    padding: 1rem;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 0;
+    min-width: 0;
+}
+
+/* The actual editable canvas */
+.builder-canvas {
+    width: 100%;
+    max-width: 800px;
+    background: #ffffff;
+    min-height: 100%;
+    box-shadow:
+        0 20px 25px -5px rgba(0, 0, 0, 0.1),
+        0 0 0 1px rgba(0, 0, 0, 0.03);
+    border-radius: 12px;
+    position: relative;
+    overflow: visible;
+    padding: 1.5rem 1.25rem;
+    margin-bottom: 2rem;
+}
+
+/* Canvas element wrapper */
+.builder-canvas-element {
+    position: relative;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem;
+    border: 2px solid transparent;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+}
+
+.builder-canvas-element:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+    background: rgba(99, 102, 241, 0.02);
+}
+
+.builder-canvas-element.selected {
+    border: 2px dashed var(--primary-color);
+    background: rgba(99, 102, 241, 0.03);
+}
+
+/* Element toolbar that appears on selection */
+.builder-element-toolbar {
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--primary-color);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.builder-element-toolbar::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 5px solid var(--primary-color);
+}
+
+.builder-element-toolbar-label {
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.builder-element-toolbar-actions {
+    display: flex;
+    gap: 2px;
+}
+
+.builder-element-toolbar-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    padding: 0;
+}
+
+.builder-element-toolbar-actions button:hover {
+    background: rgba(255, 255, 255, 0.35);
+}
+
+.builder-element-toolbar-actions button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.builder-element-toolbar-actions button.danger:hover {
+    background: rgba(239, 68, 68, 0.8);
+}
+
+/* === Right Panel - Settings Editor === */
+.builder-right-panel {
+    width: 280px;
+    min-width: 280px;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border-color);
+    padding: 0.75rem;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transition: width 0.25s ease, min-width 0.25s ease, padding 0.25s ease, opacity 0.25s ease;
+}
+
+.builder-right-panel.collapsed {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    border-left: none;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* === Tablet breakpoint === */
+@media (max-width: 1200px) {
+    .builder-left-panel {
+        width: 180px;
+        min-width: 180px;
+    }
+
+    .builder-right-panel {
+        width: 240px;
+        min-width: 240px;
+    }
+}
+
+/* === Mobile breakpoint === */
+@media (max-width: 1024px) {
+    .builder-fullscreen-wrap {
+        height: auto;
+        min-height: 100%;
+        border-radius: 0;
+        border: none;
+    }
+
+    .builder-content-wrap {
+        flex-direction: column;
+        overflow-y: auto;
+        min-height: 0;
+    }
+
+    .builder-left-panel,
+    .builder-right-panel {
+        width: 100% !important;
+        min-width: unset !important;
+        border-right: none;
+        border-left: none;
+        height: auto;
+        min-height: max-content;
+        overflow-y: visible;
+    }
+
+    .builder-left-panel.collapsed,
+    .builder-right-panel.collapsed {
+        width: 0 !important;
+        height: 0;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .builder-left-panel {
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .builder-right-panel {
+        border-top: 1px solid var(--border-color);
+    }
+
+    .builder-element-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .builder-center-panel {
+        padding: 0.75rem 0.5rem;
+        min-height: 65vh;
+        overflow-y: visible;
+    }
+
+    .builder-canvas {
+        min-height: 500px;
+        padding: 1rem 0.75rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .builder-header {
+        padding: 0 0.5rem;
+        height: 44px;
+        min-height: 44px;
+    }
+
+    .builder-header h2 {
+        font-size: 0.9rem !important;
+    }
+
+    .builder-element-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .builder-center-panel {
+        padding: 0.5rem;
+    }
+
+    .builder-canvas {
+        border-radius: 8px;
+        padding: 0.75rem 0.5rem;
+        min-height: 400px;
+    }
+
+    .builder-element-toolbar {
+        font-size: 0.65rem;
+        padding: 2px 6px;
+        top: -28px;
+    }
+}

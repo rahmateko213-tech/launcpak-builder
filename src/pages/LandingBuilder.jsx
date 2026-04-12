@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Type, Image as ImageIcon, MessageCircle, FormInput, TextSelect, Move, Trash2, Globe, Eye, CheckCircle, HelpCircle, ShoppingCart } from 'lucide-react'
+import { Type, Image as ImageIcon, MessageCircle, FormInput, TextSelect, Move, Trash2, Globe, Eye, CheckCircle, HelpCircle, ShoppingCart, ChevronUp, ChevronDown, PanelLeftClose, PanelRightClose, PanelLeftOpen, PanelRightOpen, GripVertical } from 'lucide-react'
+import './LandingBuilder.css'
 
 export default function LandingBuilder() {
     const location = useLocation()
-    
+
     const [elements, setElements] = useState(() => {
         if (location.state?.templateElements) {
             return location.state.templateElements;
@@ -15,6 +16,8 @@ export default function LandingBuilder() {
         ]
     })
     const [selectedId, setSelectedId] = useState(null)
+    const [leftPanelOpen, setLeftPanelOpen] = useState(true)
+    const [rightPanelOpen, setRightPanelOpen] = useState(true)
 
     const addElement = (type) => {
         const newId = Date.now().toString()
@@ -25,7 +28,7 @@ export default function LandingBuilder() {
         if (type === 'button') initialProps = { text: 'Beli Sekarang', link: '#', bg: '#6366f1', color: '#ffffff' }
         if (type === 'whatsapp') initialProps = { text: 'Chat WhatsApp', number: '6281234567890', message: 'Halo admin, saya mau order.' }
         if (type === 'form') initialProps = { title: 'Form Pemesanan', fields: ['Nama', 'No WhatsApp'] }
-        if (type === 'benefits') initialProps = { 
+        if (type === 'benefits') initialProps = {
             title: 'Keunggulan Produk Kami',
             items: ['Membantu mencerahkan dan melembabkan', 'Dibuat dari bahan alami berkualitas', 'Tidak menimbulkan iritasi', 'Sudah bersertifikat BPOM'],
             bg: '#f8fafc',
@@ -55,6 +58,19 @@ export default function LandingBuilder() {
         if (selectedId === id) setSelectedId(null)
     }
 
+    // Move element up/down in the list
+    const moveElement = (id, direction) => {
+        const idx = elements.findIndex(el => el.id === id)
+        if (idx === -1) return
+        if (direction === 'up' && idx === 0) return
+        if (direction === 'down' && idx === elements.length - 1) return
+
+        const newElements = [...elements]
+        const swapIdx = direction === 'up' ? idx - 1 : idx + 1
+            ;[newElements[idx], newElements[swapIdx]] = [newElements[swapIdx], newElements[idx]]
+        setElements(newElements)
+    }
+
     const handlePublish = () => {
         const pageId = Date.now().toString()
         localStorage.setItem(`published_page_${pageId}`, JSON.stringify(elements))
@@ -68,58 +84,116 @@ export default function LandingBuilder() {
     const [publishModalOpen, setPublishModalOpen] = useState(false)
     const [publishedUrl, setPublishedUrl] = useState('')
 
+    // Element type label helper
+    const getElementLabel = (type) => {
+        const labels = { text: 'Text', image: 'Image', button: 'CTA Button', whatsapp: 'WhatsApp', form: 'Form', benefits: 'Benefits', faq: 'FAQ', payment_link: 'Payment' }
+        return labels[type] || type
+    }
+
     return (
-        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 130px)', width: '100%', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius)', overflow: 'hidden' }}>
+        <div className="animate-fade-in builder-fullscreen-wrap">
 
             {/* Builder Topbar */}
-            <div style={{ height: '60px', background: 'var(--bg-card)', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem' }}>
-                <h2 style={{ fontSize: '1.25rem', margin: 0 }}>LP Builder</h2>
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                    <button className="btn btn-secondary" onClick={() => setIsPreviewing(true)}><Eye size={18} /> Preview</button>
-                    <button className="btn btn-primary" onClick={handlePublish}><Globe size={18} /> Publish</button>
+            <div className="builder-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <button
+                        className={`btn-panel-toggle ${leftPanelOpen ? 'active' : ''}`}
+                        onClick={() => setLeftPanelOpen(!leftPanelOpen)}
+                        title={leftPanelOpen ? 'Sembunyikan Elemen' : 'Tampilkan Elemen'}
+                    >
+                        {leftPanelOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+                    </button>
+                    <h2 style={{ fontSize: '1.1rem', margin: 0 }}>LP Builder</h2>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                    <button
+                        className={`btn-panel-toggle ${rightPanelOpen ? 'active' : ''}`}
+                        onClick={() => setRightPanelOpen(!rightPanelOpen)}
+                        title={rightPanelOpen ? 'Sembunyikan Settings' : 'Tampilkan Settings'}
+                    >
+                        {rightPanelOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
+                    </button>
+                    <button className="btn btn-secondary" style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }} onClick={() => setIsPreviewing(true)}><Eye size={16} /> Preview</button>
+                    <button className="btn btn-primary" style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem' }} onClick={handlePublish}><Globe size={16} /> Publish</button>
                 </div>
             </div>
 
-            <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+            <div className="builder-content-wrap">
                 {/* Left Panel - Elements */}
-                <div style={{ width: '260px', background: 'var(--bg-color-soft)', borderRight: '1px solid var(--border-color)', padding: '1.5rem', overflowY: 'auto' }}>
-                    <h3 style={{ fontSize: '1rem', marginBottom: '1rem' }}>Tambahkan Elemen</h3>
-                    <div className="grid gap-3">
-                        <button className="btn btn-secondary justify-start" style={{ width: '100%' }} onClick={() => addElement('text')}><Type size={18} /> Text Block</button>
-                        <button className="btn btn-secondary justify-start" style={{ width: '100%' }} onClick={() => addElement('image')}><ImageIcon size={18} /> Image</button>
-                        <button className="btn btn-secondary justify-start" style={{ width: '100%' }} onClick={() => addElement('button')}><TextSelect size={18} /> Call to Action</button>
-                        <button className="btn btn-secondary justify-start" style={{ width: '100%' }} onClick={() => addElement('whatsapp')}><MessageCircle size={18} /> WhatsApp Button</button>
-                        <button className="btn btn-secondary justify-start" style={{ width: '100%' }} onClick={() => addElement('form')}><FormInput size={18} /> Order Form</button>
-                        <button className="btn btn-secondary justify-start" style={{ width: '100%' }} onClick={() => addElement('benefits')}><CheckCircle size={18} /> Keunggulan/Benefit</button>
-                        <button className="btn btn-secondary justify-start" style={{ width: '100%' }} onClick={() => addElement('faq')}><HelpCircle size={18} /> FAQ</button>
-                        <button className="btn btn-secondary justify-start" style={{ width: '100%' }} onClick={() => addElement('payment_link')}><ShoppingCart size={18} /> Link Pembayaran</button>
+                <div className={`builder-left-panel ${leftPanelOpen ? '' : 'collapsed'}`}>
+                    <h3 style={{ fontSize: '0.9rem', marginBottom: '0.75rem', color: 'var(--text-secondary)' }}>Tambahkan Elemen</h3>
+                    <div className="builder-element-grid">
+                        <button className="builder-add-btn" onClick={() => addElement('text')}><Type size={16} /><span>Text</span></button>
+                        <button className="builder-add-btn" onClick={() => addElement('image')}><ImageIcon size={16} /><span>Image</span></button>
+                        <button className="builder-add-btn" onClick={() => addElement('button')}><TextSelect size={16} /><span>CTA</span></button>
+                        <button className="builder-add-btn" onClick={() => addElement('whatsapp')}><MessageCircle size={16} /><span>WhatsApp</span></button>
+                        <button className="builder-add-btn" onClick={() => addElement('form')}><FormInput size={16} /><span>Form</span></button>
+                        <button className="builder-add-btn" onClick={() => addElement('benefits')}><CheckCircle size={16} /><span>Benefit</span></button>
+                        <button className="builder-add-btn" onClick={() => addElement('faq')}><HelpCircle size={16} /><span>FAQ</span></button>
+                        <button className="builder-add-btn" onClick={() => addElement('payment_link')}><ShoppingCart size={16} /><span>Bayar</span></button>
+                    </div>
+
+                    {/* Element Layer List */}
+                    <h3 style={{ fontSize: '0.9rem', marginTop: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Layer Elemen</h3>
+                    <div className="builder-layer-list">
+                        {elements.map((el, idx) => (
+                            <div
+                                key={el.id}
+                                className={`builder-layer-item ${selectedId === el.id ? 'active' : ''}`}
+                                onClick={() => setSelectedId(el.id)}
+                            >
+                                <GripVertical size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                                <span className="builder-layer-label">{getElementLabel(el.type)}</span>
+                                <div className="builder-layer-actions">
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); moveElement(el.id, 'up') }}
+                                        disabled={idx === 0}
+                                        title="Geser ke atas"
+                                    >
+                                        <ChevronUp size={14} />
+                                    </button>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); moveElement(el.id, 'down') }}
+                                        disabled={idx === elements.length - 1}
+                                        title="Geser ke bawah"
+                                    >
+                                        <ChevronDown size={14} />
+                                    </button>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); removeElement(el.id) }}
+                                        className="builder-layer-delete"
+                                        title="Hapus elemen"
+                                    >
+                                        <Trash2 size={14} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
 
                 {/* Center Panel - Canvas */}
-                <div style={{ flex: 1, background: '#e2e8f0', padding: '2rem', overflowY: 'auto', display: 'flex', justifyContent: 'center' }}>
+                <div className="builder-center-panel">
                     {/* Responsive Canvas Container */}
-                    <div style={{ width: '100%', maxWidth: '800px', background: '#ffffff', minHeight: '800px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)', borderRadius: '16px', position: 'relative', overflow: 'hidden', padding: '2rem 1.5rem' }}>
+                    <div className="builder-canvas">
                         {elements.length === 0 && <p style={{ textAlign: 'center', color: '#94a3b8', marginTop: '4rem' }}>Canvas kosong. Tambahkan elemen dari panel kiri.</p>}
 
-                        {elements.map(el => (
+                        {elements.map((el, idx) => (
                             <div
                                 key={el.id}
                                 onClick={() => setSelectedId(el.id)}
-                                style={{
-                                    position: 'relative',
-                                    marginBottom: '1rem',
-                                    padding: '0.5rem',
-                                    border: selectedId === el.id ? '2px dashed var(--primary-color)' : '2px solid transparent',
-                                    cursor: 'pointer',
-                                    borderRadius: '8px',
-                                    transition: 'all 0.2s'
-                                }}
+                                className={`builder-canvas-element ${selectedId === el.id ? 'selected' : ''}`}
                             >
+                                {/* Element toolbar overlay on select */}
                                 {selectedId === el.id && (
-                                    <button onClick={(e) => { e.stopPropagation(); removeElement(el.id) }} style={{ position: 'absolute', top: '-12px', right: '-12px', background: 'var(--danger-color)', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 10 }}>
-                                        <Trash2 size={12} />
-                                    </button>
+                                    <div className="builder-element-toolbar">
+                                        <span className="builder-element-toolbar-label">{getElementLabel(el.type)}</span>
+                                        <div className="builder-element-toolbar-actions">
+                                            <button onClick={(e) => { e.stopPropagation(); moveElement(el.id, 'up') }} disabled={idx === 0} title="Geser ke atas"><ChevronUp size={14} /></button>
+                                            <button onClick={(e) => { e.stopPropagation(); moveElement(el.id, 'down') }} disabled={idx === elements.length - 1} title="Geser ke bawah"><ChevronDown size={14} /></button>
+                                            <button onClick={(e) => { e.stopPropagation(); removeElement(el.id) }} className="danger" title="Hapus"><Trash2 size={14} /></button>
+                                        </div>
+                                    </div>
                                 )}
 
                                 {/* Render Logic based on MVP implementation */}
@@ -127,12 +201,6 @@ export default function LandingBuilder() {
                                     <>
                                         {el.props.type === 'h1' ? <h1 style={{ textAlign: el.props.align, color: el.props.color, fontSize: '2rem', fontWeight: 800, margin: 0 }}>{el.props.text}</h1> :
                                             <p style={{ textAlign: el.props.align, color: el.props.color, fontSize: '1rem', margin: 0 }}>{el.props.text}</p>}
-                                        {selectedId === el.id && (
-                                            <div style={{ position: 'absolute', top: '-25px', left: '50%', transform: 'translateX(-50%)', background: 'var(--primary-color)', color: 'white', padding: '4px 8px', borderRadius: '4px', fontSize: '0.7rem', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 10 }}>
-                                                Edit teks di panel kanan
-                                                <div style={{ position: 'absolute', bottom: '-4px', left: '50%', transform: 'translateX(-50%)', borderLeft: '4px solid transparent', borderRight: '4px solid transparent', borderTop: '4px solid var(--primary-color)' }}></div>
-                                            </div>
-                                        )}
                                     </>
                                 )}
 
@@ -202,10 +270,10 @@ export default function LandingBuilder() {
                 </div>
 
                 {/* Right Panel - Settings */}
-                <div style={{ width: '300px', background: 'var(--bg-card)', borderLeft: '1px solid var(--border-color)', padding: '1.5rem', overflowY: 'auto' }}>
-                    <h3 style={{ fontSize: '1rem', marginBottom: '1.5rem' }}>Pengaturan Elemen</h3>
+                <div className={`builder-right-panel ${rightPanelOpen ? '' : 'collapsed'}`}>
+                    <h3 style={{ fontSize: '0.9rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>Pengaturan Elemen</h3>
 
-                    {!selectedElement && <p className="text-muted" style={{ fontSize: '0.875rem' }}>Klik elemen di canvas untuk mengubah pengaturan.</p>}
+                    {!selectedElement && <p className="text-muted" style={{ fontSize: '0.8rem' }}>Klik elemen di canvas untuk mengubah pengaturan.</p>}
 
                     {selectedElement && selectedElement.type === 'text' && (
                         <div className="flex-col gap-4">
@@ -241,11 +309,11 @@ export default function LandingBuilder() {
                                 <label className="form-label">Image URL / Upload Image</label>
                                 <input type="text" className="form-input" value={selectedElement.props.src} onChange={e => updateProp('src', e.target.value)} placeholder="https://..." />
                                 <div style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                                    <span className="text-secondary" style={{ fontSize: '0.875rem' }}>Atau upload / ambil foto:</span>
-                                    <input 
-                                        type="file" 
-                                        accept="image/*" 
-                                        capture="environment" 
+                                    <span className="text-secondary" style={{ fontSize: '0.8rem' }}>Atau upload / ambil foto:</span>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        capture="environment"
                                         onChange={(e) => {
                                             const file = e.target.files[0]
                                             if (file) {
@@ -255,8 +323,8 @@ export default function LandingBuilder() {
                                                 }
                                                 reader.readAsDataURL(file)
                                             }
-                                        }} 
-                                        style={{ fontSize: '0.875rem', width: '100%' }}
+                                        }}
+                                        style={{ fontSize: '0.8rem', width: '100%' }}
                                     />
                                 </div>
                             </div>
@@ -308,7 +376,7 @@ export default function LandingBuilder() {
                                 <input type="text" className="form-input" value={selectedElement.props.title} onChange={e => updateProp('title', e.target.value)} />
                             </div>
                             {/* Simplified mock form editor */}
-                            <p className="text-secondary" style={{ fontSize: '0.875rem' }}>*Field editor simplified for MVP. Current fields: Nama, No WhatsApp.</p>
+                            <p className="text-secondary" style={{ fontSize: '0.8rem' }}>*Field editor simplified for MVP. Current fields: Nama, No WhatsApp.</p>
                         </div>
                     )}
 
@@ -341,7 +409,7 @@ export default function LandingBuilder() {
                             </div>
                             <div className="form-group">
                                 <label className="form-label">Daftar Pertanyaan (Q|A - 1 per baris)</label>
-                                <textarea className="form-input" value={selectedElement.props.questions.map(q => `${q.q}|${q.a}`).join('\n')} 
+                                <textarea className="form-input" value={selectedElement.props.questions.map(q => `${q.q}|${q.a}`).join('\n')}
                                     onChange={e => {
                                         const lines = e.target.value.split('\n');
                                         const newQuestions = lines.map(line => {
@@ -419,7 +487,7 @@ export default function LandingBuilder() {
                                         <button style={{ width: '100%', padding: '1rem', background: 'var(--primary-color)', color: '#ffffff', borderRadius: '8px', fontWeight: 'bold', fontSize: '1.1rem', border: 'none', marginTop: '1rem', cursor: 'pointer' }}>Submit Data</button>
                                     </div>
                                 )}
-                                
+
                                 {el.type === 'benefits' && (
                                     <div style={{ background: el.props.bg, padding: '2rem 1.5rem', borderRadius: '16px' }}>
                                         <h3 style={{ fontSize: '1.4rem', marginBottom: '1.5rem', textAlign: 'center', color: el.props.color }}>{el.props.title}</h3>
@@ -433,7 +501,7 @@ export default function LandingBuilder() {
                                         </ul>
                                     </div>
                                 )}
-                                
+
                                 {el.type === 'faq' && (
                                     <div style={{ background: el.props.bg, padding: '2rem 1.5rem', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
                                         <h3 style={{ fontSize: '1.4rem', marginBottom: '1.5rem', textAlign: 'center', color: el.props.color }}>{el.props.title}</h3>
@@ -447,7 +515,7 @@ export default function LandingBuilder() {
                                         </div>
                                     </div>
                                 )}
-                                
+
                                 {el.type === 'payment_link' && (
                                     <a href={el.props.link !== '#' ? el.props.link : undefined} style={{ textDecoration: 'none' }} target="_blank" rel="noopener noreferrer">
                                         <button style={{ width: '100%', padding: '1rem', background: el.props.bg, color: el.props.color, borderRadius: '8px', fontWeight: 'bold', fontSize: '1.2rem', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', cursor: 'pointer', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>
@@ -470,12 +538,12 @@ export default function LandingBuilder() {
                         </div>
                         <h2 style={{ textAlign: 'center', marginBottom: '0.5rem' }}>Berhasil di-Publish!</h2>
                         <p className="text-secondary" style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Landing page Anda sudah aktif dan bisa diakses oleh publik.</p>
-                        
+
                         <div style={{ background: 'var(--bg-color-soft)', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid var(--border-color)' }}>
                             <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '80%' }}>{publishedUrl}</span>
                             <button className="btn btn-ghost" onClick={() => { navigator.clipboard.writeText(publishedUrl); alert('URL disalin!') }} style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}>Copy</button>
                         </div>
-                        
+
                         <div className="flex gap-2">
                             <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ flex: 1, textDecoration: 'none' }}>
                                 <button className="btn btn-secondary" style={{ width: '100%' }}>Kunjungi</button>

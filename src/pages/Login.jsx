@@ -70,7 +70,7 @@ export default function Login() {
                   id="email-address"
                   name="email"
                   type="email"
-                  autoComplete="email"
+                  autoComplete="off"
                   required
                   value={email}
                   onChange={(e) => {
@@ -78,7 +78,6 @@ export default function Login() {
                     setError('');
                   }}
                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 sm:text-sm bg-transparent outline-none"
-                  placeholder="admin@launcpak.com"
                 />
               </div>
             </div>

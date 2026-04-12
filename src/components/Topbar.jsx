@@ -1,11 +1,16 @@
-import { Bell, Search, LogOut } from 'lucide-react'
+import { Bell, Search, LogOut, Menu } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
-export default function Topbar() {
+export default function Topbar({ onMenuClick }) {
     const { userEmail, logout } = useAuth();
 
     return (
         <header className="topbar">
+            {onMenuClick && (
+                <button className="menu-btn" onClick={onMenuClick}>
+                    <Menu size={24} />
+                </button>
+            )}
             <div className="topbar-left" style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-color-soft)', padding: '0.5rem 1rem', borderRadius: 'var(--border-radius-full)', width: '300px', border: '1px solid var(--border-color)' }}>
                 <Search size={18} color="var(--text-muted)" style={{ marginRight: '0.5rem' }} />
                 <input
