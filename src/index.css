@@ -143,11 +143,6 @@ button {
   max-width: 1400px;
   width: 100%;
   margin: 0 auto;
-  flex: 1 1 0%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
 }
 
 @media (max-width: 768px) {
@@ -156,11 +151,15 @@ button {
   }
 }
 
-/* Fullscreen mode for builder — no padding, max space */
+/* Fullscreen mode for builder — transforms page-wrapper into flex container */
 .page-wrapper-fullscreen {
   padding: 0 !important;
   max-width: 100% !important;
   overflow: hidden !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
 }
 
 
